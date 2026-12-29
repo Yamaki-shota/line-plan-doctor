@@ -46,6 +46,12 @@ JSONで見る:
 node src/cli.js examples/restaurant-plan.md --json
 ```
 
+案件ノートに貼れるMarkdownで見る（`--json`とは併用不可）:
+
+```bash
+node src/cli.js examples/missing-plan.md --markdown
+```
+
 合格ラインを変える:
 
 ```bash
@@ -57,10 +63,27 @@ node src/cli.js examples/restaurant-plan.md --min-score 75
 ```text
 LINE Plan Doctor
 対象: missing-plan.md
-スコア: 28/100  合格ライン: 80
+スコア: 16/100  合格ライン: 80
 結果: 要修正
-内訳: error 3, warn 4, info 0
+内訳: error 2, warn 8, info 0
 ```
+
+同じ資料を `--markdown` で診断した場合（最初の指摘まで）:
+
+```markdown
+## LINE Plan Doctor: 要修正
+
+- 対象: missing-plan.md
+- スコア: 16/100（合格ライン: 80）
+- 内訳: error 2, warn 8, info 0
+
+### 指摘と修正案
+
+- [ ] **error** LINE設計: タグ設計がない
+  - 修正: 最低でも流入元、興味、状態、配信除外のタグを決める。
+```
+
+指摘はチェックリスト形式です。表示形式を変えても、判定と終了コードは変わりません。
 
 ## なぜ作るか
 

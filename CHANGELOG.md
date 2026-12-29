@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- `--markdown` output with a checklist of findings and suggested fixes for project notes.
+
 ## 0.1.0 - 2026-05-31
 
 ### Added

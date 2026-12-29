@@ -14,11 +14,17 @@ async function main() {
     process.exit(parsed.files.length === 0 && !parsed.help ? 1 : 0);
   }
 
+  if (parsed.json && parsed.markdown) {
+    throw new Error("--json と --markdown はどちらか一方を指定してください");
+  }
+
   const documents = await readDocuments(parsed.files);
   const result = analyzeDocuments(documents, { minScore: parsed.minScore });
 
   if (parsed.json) {
     console.log(JSON.stringify(result, null, 2));
+  } else if (parsed.markdown) {
+    printMarkdown(result);
   } else {
     printHuman(result);
   }
@@ -30,6 +36,7 @@ function parseArgs(rawArgs) {
   const parsed = {
     files: [],
     json: false,
+    markdown: false,
     help: false,
     minScore: 80
   };
@@ -44,6 +51,11 @@ function parseArgs(rawArgs) {
 
     if (arg === "--json") {
       parsed.json = true;
+      continue;
+    }
+
+    if (arg === "--markdown") {
+      parsed.markdown = true;
       continue;
     }
 
@@ -95,6 +107,29 @@ function printHuman(result) {
   }
 }
 
+function printMarkdown(result) {
+  const names = result.files.map((file) =>
+    path.basename(file).replace(/[\r\n]/g, " ").replace(/[\\`*_\[\]<>|&]/g, "\\$&")
+  );
+  const { error, warn, info } = result.summary;
+
+  console.log(`## LINE Plan Doctor: ${result.passed ? "OK" : "要修正"}\n`);
+  console.log(`- 対象: ${names.join(", ")}`);
+  console.log(`- スコア: ${result.score}/100（合格ライン: ${result.minScore}）`);
+  console.log(`- 内訳: error ${error}, warn ${warn}, info ${info}`);
+
+  if (result.findings.length === 0) {
+    console.log("\n抜け漏れは見つかりませんでした。");
+    return;
+  }
+
+  console.log("\n### 指摘と修正案\n");
+  for (const finding of result.findings) {
+    console.log(`- [ ] **${finding.severity}** ${finding.category}: ${finding.title}`);
+    console.log(`  - 修正: ${finding.recommendation}`);
+  }
+}
+
 function printHelp() {
   console.log(`LINE Plan Doctor
 
@@ -103,6 +138,7 @@ LINE/Lステップ案件資料の抜け漏れを診断するCLI。
 使い方:
   line-plan-doctor <file...>
   line-plan-doctor <file...> --json
+  line-plan-doctor <file...> --markdown
   line-plan-doctor <file...> --min-score 75
 
 例:
